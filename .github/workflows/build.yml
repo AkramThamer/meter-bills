@@ -14,9 +14,6 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
-          # If the build only broke after Flutter moved to 3.50, pin an older release here, e.g.:
-          # flutter-version: "3.47.7"
-      - run: flutter --version
       - name: Generate Android platform files
         run: |
           cp -r lib /tmp/lib_backup
@@ -45,32 +42,7 @@ jobs:
           PYEOF
       - run: flutter pub get
       - run: dart run flutter_launcher_icons
-      - name: Analyze (prints the exact Dart errors, if any)
-        continue-on-error: true
-        run: |
-          set -o pipefail
-          flutter analyze --no-fatal-infos --no-fatal-warnings 2>&1 | tee analyze.log
-      - name: Build release APK
-        run: |
-          set -o pipefail
-          flutter build apk --release -v 2>&1 | tee build.log
-      - name: Show the real error
-        if: failure()
-        run: |
-          echo "=============== Dart compile errors ==============="
-          grep -nE "\.dart:[0-9]+:[0-9]+: Error|Target .* failed|Exception:" build.log | head -40 || true
-          echo "=============== Gradle / tool errors ==============="
-          grep -nE -A6 "What went wrong|Execution failed" build.log | head -60 || true
-          echo "=============== last 80 lines ==============="
-          tail -n 80 build.log
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: build-logs
-          path: |
-            analyze.log
-            build.log
-          if-no-files-found: ignore
+      - run: flutter build apk --release
       - uses: actions/upload-artifact@v4
         with:
           name: meter-bill-apk
