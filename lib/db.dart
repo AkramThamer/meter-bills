@@ -122,21 +122,4 @@ class Db {
       (await _db).update('expenses', {'date': date, 'category': cat, 'amount': amount, 'note': note},
           where: 'id=?', whereArgs: [id]);
 
-  static Future<void> deleteExpense(int id) async => (await _db).delete('expenses', where: 'id=?', whereArgs: [id]);
-
-  static Future<Map<String, num>> stats(String month) async {
-    final d = await _db;
-    Future<num> one(String sql, [List<Object?>? a]) async =>
-        ((await d.rawQuery(sql, a)).first.values.first as num?) ?? 0;
-    return {
-      't': await one('SELECT COALESCE(SUM(total),0) FROM readings'),
-      'p': await one('SELECT COALESCE(SUM(paid),0) FROM readings'),
-      'n': await one('SELECT COUNT(*) FROM readings'),
-      'u': await one('SELECT COALESCE(SUM(CASE WHEN paid < total-0.005 THEN 1 ELSE 0 END),0) FROM readings'),
-      'c': await one('SELECT COUNT(*) FROM customers'),
-      'exp': await one('SELECT COALESCE(SUM(amount),0) FROM expenses'),
-      'mc': await one('SELECT COALESCE(SUM(amount),0) FROM payments WHERE substr(date,1,7)=?', [month]),
-      'me': await one('SELECT COALESCE(SUM(amount),0) FROM expenses WHERE substr(date,1,7)=?', [month]),
-    };
-  }
-}
+  static Future<void>
